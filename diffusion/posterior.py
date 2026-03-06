@@ -62,20 +62,6 @@ def q_posterior_mean_var(x0, xi, i, schedule, beta_tilde):
     return mu_tilde, bt
 
 
-def predict_x0_from_eps(xi, i, eps_hat, schedule):
-    """
-    Reconstruct x̂_0 from a noisy image x_i and a predicted noise ε̂.
-
-    Inverting Eq (2):
-        x_i = √ᾱ_i · x_0 + √(1 - ᾱ_i) · ε ⟹  x̂_0 = (x_i - √(1 - ᾱ_i) · ε̂) / √ᾱ_i
-    """
-    t_idx = i - 1
-    sqrt_ab = schedule.sqrt_alpha_bars[t_idx].view(-1, 1, 1, 1)
-    sqrt_1mab = schedule.sqrt_one_minus_ab[t_idx].view(-1, 1, 1, 1)
-    x0_hat = (xi - sqrt_1mab * eps_hat) / sqrt_ab
-    return x0_hat
-
-
 def p_mean_from_eps(xi, i, eps_hat, schedule):
     """
     Compute the network's predicted mean μ_θ(x_i, i) using the ε-parameterization

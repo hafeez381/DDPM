@@ -63,11 +63,6 @@ def build_and_inspect_schedule():
 def plot_schedule(schedule, path):
     """
     Save two-panel figure: ᾱ_i and SNR(i) vs. timestep i.
-
-    Parameters
-    ----------
-    schedule : NoiseSchedule
-    path     : str — Output PNG file path.
     """
     os.makedirs(os.path.dirname(path), exist_ok=True)
 
@@ -107,15 +102,8 @@ def verify_forward_process(schedule, x0_single):
     Empirically verify Equation (2): E[x_i | x0] and Var[x_i | x0].
 
     Given a single clean image x0, we draw N_SAMPLES independent noised
-    samples at each test timestep and check:
-
-      Theoretical mean:  √ᾱ_i · x0          (per-pixel)
-      Theoretical var :  (1 - ᾱ_i)           (scalar, same for all pixels)
-
-    Parameters
-    ----------
-    schedule    : NoiseSchedule
-    x0_single   : torch.Tensor, shape (1, C, H, W) — a single clean image.
+    samples at each test timestep and check theoretical mean (per-pixel)
+    and variance (same for all pixels).
     """
     # Test at 1-indexed timesteps (for early, mid, late noise levels)
     test_timesteps = [1, 100, 250, 500, 750, 999, 1000]

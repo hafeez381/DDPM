@@ -4,9 +4,9 @@ train.py
 Task 4: Training loop for DDPM with the simple noise-prediction objective.
 
 Usage:
-    conda run -n dl python train.py              # 5 epochs (quick verification)
-    conda run -n dl python train.py --epochs 50  # full training run
-    conda run -n dl python train.py --resume outputs/checkpoint_epoch0005.pt --epochs 50  # resume from epoch 5 for 55 total epochs
+    python train.py                                                       # 5 epochs (quick verification)
+    python train.py --epochs 50                                           # full training run
+    python train.py --resume outputs/checkpoint_epoch0005.pt --epochs 50  # resume from epoch 5 for 55 total epochs
 """
 
 import os
@@ -20,8 +20,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 import matplotlib.pyplot as plt
 
-from diffusion.schedule  import make_beta_schedule, NoiseSchedule, sample_timesteps
-from diffusion.forward   import q_sample
+from diffusion.forward   import sample_forward_batch
 from diffusion.posterior import compute_beta_tilde
 from diffusion.ddpm      import sample_ancestral
 from models.unet         import UNet
@@ -131,14 +130,8 @@ def train(epochs, resume_path=None):
             x0 = x0.to(DEVICE)
             B  = x0.shape[0]
 
-            # Step 2: Sample timesteps i ~ Uniform{1,...,L}
-            i = sample_timesteps(B, L, device=DEVICE)
-
-            # Step 3: Sample noise ε ~ N(0, I)
-            eps = torch.randn_like(x0)
-
-            # Step 4: Compute noised image x_i via closed-form Eq (2)
-            xi = q_sample(x0, i, eps, schedule)
+            # Steps 2-4: sample i, ε and compute x_i in one call
+            i, eps, xi = sample_forward_batch(x0, schedule)
 
             # Step 5: Predict noise  ε̂ = ε_θ(x_i, i)
             eps_hat = model(xi, i)
